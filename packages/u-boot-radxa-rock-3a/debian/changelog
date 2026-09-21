@@ -1,0 +1,5 @@
+u-boot-rock-3a (2023.10+20240517.git657f2023-1) jammy; urgency=medium
+
+  * Initial release for Radxa ROCK 3A.
+
+ -- Ilia Proniashin <msg@proglyk.ru>  Wed, 18 February 2026 12:00:00 +0000

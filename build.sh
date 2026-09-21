@@ -1,5 +1,7 @@
 #!/bin/bash
 
+echo "build.sh"
+
 set -eE 
 trap 'echo Error: in $0 on line $LINENO' ERR
 

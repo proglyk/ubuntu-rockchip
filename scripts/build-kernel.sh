@@ -1,5 +1,7 @@
 #!/bin/bash
 
+echo "point1"
+
 set -eE 
 trap 'echo Error: in $0 on line $LINENO' ERR
 
@@ -11,6 +13,8 @@ fi
 cd "$(dirname -- "$(readlink -f -- "$0")")" && cd ..
 mkdir -p build && cd build
 
+echo "point2"
+
 if [[ -z ${SUITE} ]]; then
     echo "Error: SUITE is not set"
     exit 1
@@ -20,9 +24,19 @@ fi
 source "../config/suites/${SUITE}.sh"
 
 # Clone the kernel repo
-if ! git -C linux-rockchip pull; then
-    git clone --progress -b "${KERNEL_BRANCH}" "${KERNEL_REPO}" linux-rockchip --depth=2
+# if ! git -C linux-rockchip pull; then
+#     git clone --progress -b "${KERNEL_BRANCH}" "${KERNEL_REPO}" linux-rockchip --depth=2
+# fi
+# СТАЛО (Безопасная проверка):
+if [ -d "linux-rockchip" ]; then
+    echo "Updating existing kernel repository..."
+    git -C linux-rockchip pull
+else
+    echo "Cloning kernel repository..."
+    git clone --progress -b "${KERNEL_BRANCH}" "${KERNEL_REPO}" linux-rockchip --depth=1
 fi
+
+echo "point3"
 
 cd linux-rockchip
 git checkout "${KERNEL_BRANCH}"
