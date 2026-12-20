@@ -156,7 +156,14 @@ jobs:
 
       - name: Build
         shell: bash
-        run: sudo ./build.sh --board=${{ matrix.board }} --suite=${{ matrix.suite }} --flavor=${{ matrix.flavor }} --launchpad
+        run: |
+          # shellcheck disable=SC1090
+          source "config/boards/${{ matrix.board }}.sh"
+          if [ "${LAUNCHPAD_SUPPORTED}" == "N" ]; then
+            sudo ./build.sh --board=${{ matrix.board }} --suite=${{ matrix.suite }} --flavor=${{ matrix.flavor }}
+          else
+            sudo ./build.sh --board=${{ matrix.board }} --suite=${{ matrix.suite }} --flavor=${{ matrix.flavor }} --launchpad
+          fi
 
       - name: Upload
         if: needs.prepare_release.outputs.release_id != '' 

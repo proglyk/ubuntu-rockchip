@@ -1,0 +1,17 @@
+Source: u-boot-larus-l100
+Section: admin
+Priority: optional
+Standards-Version: 4.6.0
+Maintainer: Ilia Proniashin <msg@proglyk.ru>
+Build-Depends: debhelper-compat (= 12), parted, gcc, make, bc, bison, python3, flex, device-tree-compiler, udev
+Vcs-Git: https://gitlab.com/firefly-linux/u-boot.git
+
+Package: u-boot-larus-l100
+Architecture: arm64
+Priority: optional
+Depends: mtd-utils
+Provides: u-boot-firefly-rk3568, u-boot
+Replaces: u-boot-firefly-rk3568, u-boot
+Conflicts: u-boot-firefly-rk3568, u-boot
+Description: U-Boot for Larus L100 (Firefly RK3568).
+ Das U-Boot built from the Firefly SDK firefly-rk3568 defconfig.

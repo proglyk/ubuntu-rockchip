@@ -171,6 +171,11 @@ fi
 
 mkdir -p build/logs && exec > >(tee "build/logs/build-$(date +"%Y%m%d%H%M%S").log") 2>&1
 
+if [ "${LAUNCHPAD}" == "Y" ] && [ "${LAUNCHPAD_SUPPORTED}" == "N" ]; then
+    echo "Error: board \"${BOARD}\" has no Launchpad kernel or U-Boot packages"
+    exit 1
+fi
+
 if [ "${KERNEL_ONLY}" == "Y" ]; then
     if [ -z "${SUITE}" ]; then
         usage
@@ -206,7 +211,11 @@ fi
 
 # Build the Linux kernel if not found
 if [[ ${LAUNCHPAD} != "Y" ]]; then
-    if [[ ! -e "$(find build/linux-image-*.deb | sort | tail -n1)" || ! -e "$(find build/linux-headers-*.deb | sort | tail -n1)" ]]; then
+    if [[ ${KERNEL_BUILD} == "vendor" ]]; then
+        if [[ ! -f "build/linux-firefly-${BOARD}.stamp" || "$(sed -n '1p' "build/linux-firefly-${BOARD}.stamp")" != "${KERNEL_COMMIT}" ]]; then
+            ./scripts/build-kernel.sh
+        fi
+    elif [[ ! -e "$(find build/linux-image-*.deb | sort | tail -n1)" || ! -e "$(find build/linux-headers-*.deb | sort | tail -n1)" ]]; then
         ./scripts/build-kernel.sh
     fi
 fi

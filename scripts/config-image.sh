@@ -35,6 +35,10 @@ fi
 # shellcheck source=/dev/null
 source "../config/flavors/${FLAVOR}.sh"
 
+# Suite files overwrite kernel pins. Re-apply board overrides after the suite.
+# shellcheck source=/dev/null
+source "../config/boards/${BOARD}.sh"
+
 if [[ ${LAUNCHPAD} != "Y" ]]; then
     uboot_package="$(basename "$(find u-boot-"${BOARD}"_*.deb | sort | tail -n1)")"
     if [ ! -e "$uboot_package" ]; then
@@ -42,31 +46,41 @@ if [[ ${LAUNCHPAD} != "Y" ]]; then
         exit 1
     fi
 
-    linux_image_package="$(basename "$(find linux-image-*.deb | sort | tail -n1)")"
+    if [[ ${KERNEL_BUILD} == "vendor" ]]; then
+        if [[ ! -f "linux-firefly-${BOARD}.stamp" ]]; then
+            echo "Error: vendor kernel stamp is missing"
+            exit 1
+        fi
+        krel="$(sed -n '2p' "linux-firefly-${BOARD}.stamp")"
+        linux_image_package="$(basename "$(find linux-image-"${krel}"_*.deb | sort | tail -n1)")"
+        linux_headers_package="$(basename "$(find linux-headers-"${krel}"_*.deb | sort | tail -n1)")"
+        linux_modules_package="$(basename "$(find linux-modules-"${krel}"_*.deb | sort | tail -n1)")"
+        linux_buildinfo_package="$(basename "$(find linux-buildinfo-"${krel}"_*.deb | sort | tail -n1)")"
+        linux_rockchip_headers_package="$(basename "$(find linux-rockchip-headers-"${krel}"_*.deb | sort | tail -n1)")"
+    else
+        linux_image_package="$(basename "$(find linux-image-*.deb | sort | tail -n1)")"
+        linux_headers_package="$(basename "$(find linux-headers-*.deb | sort | tail -n1)")"
+        linux_modules_package="$(basename "$(find linux-modules-*.deb | sort | tail -n1)")"
+        linux_buildinfo_package="$(basename "$(find linux-buildinfo-*.deb | sort | tail -n1)")"
+        linux_rockchip_headers_package="$(basename "$(find linux-rockchip-headers-*.deb | sort | tail -n1)")"
+    fi
+
     if [ ! -e "$linux_image_package" ]; then
         echo "Error: could not find the linux image package"
         exit 1
     fi
-
-    linux_headers_package="$(basename "$(find linux-headers-*.deb | sort | tail -n1)")"
     if [ ! -e "$linux_headers_package" ]; then
         echo "Error: could not find the linux headers package"
         exit 1
     fi
-
-    linux_modules_package="$(basename "$(find linux-modules-*.deb | sort | tail -n1)")"
     if [ ! -e "$linux_modules_package" ]; then
         echo "Error: could not find the linux modules package"
         exit 1
     fi
-
-    linux_buildinfo_package="$(basename "$(find linux-buildinfo-*.deb | sort | tail -n1)")"
     if [ ! -e "$linux_buildinfo_package" ]; then
         echo "Error: could not find the linux buildinfo package"
         exit 1
     fi
-
-    linux_rockchip_headers_package="$(basename "$(find linux-rockchip-headers-*.deb | sort | tail -n1)")"
     if [ ! -e "$linux_rockchip_headers_package" ]; then
         echo "Error: could not find the linux rockchip headers package"
         exit 1

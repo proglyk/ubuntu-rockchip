@@ -1,0 +1,5 @@
+u-boot-larus-l100 (2017.09+20230817.git9bfc14d1-1) noble; urgency=medium
+
+  * Pin Firefly SDK U-Boot rk356x/firefly at 9bfc14d1 with firefly-rk3568_defconfig.
+
+ -- Ilia Proniashin <msg@proglyk.ru>  Sun, 20 Dec 2026 12:00:00 +0300

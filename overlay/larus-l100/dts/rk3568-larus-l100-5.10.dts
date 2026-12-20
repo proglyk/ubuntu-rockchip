@@ -1,0 +1,564 @@
+/dts-v1/;
+#include "rk3568-firefly-itx-3568q.dtsi"
+
+/ {
+    model = "Larus-100 (Linux)";
+    compatible = "rockchip,rk3568-firefly-itx-3568q", "rockchip,rk3568";
+
+    //TODO check level trans
+    level_trans: level-trans {
+        compatible = "regulator-fixed";
+        enable-active-high;
+        gpio = <&gpio2 RK_PC1 GPIO_ACTIVE_HIGH>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&larus_level_trans>;
+        regulator-name = "level_trans";
+        regulator-always-on;
+        status="okay";
+    };
+
+    sata3v3_sys: sata3v3-sys-regulator{
+        compatible = "regulator-fixed";
+        enable-active-high;
+        gpio = <&gpio3 RK_PA7 GPIO_ACTIVE_HIGH>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&sata3v3_sys_en>;
+        regulator-name = "sata3v3_sys";
+        regulator-always-on;
+    };
+
+    larus3v3_sys: larus3v3-sys-regulator{
+        compatible = "regulator-fixed";
+        //enable-active-high;
+        gpio = <&gpio3 RK_PC1 GPIO_ACTIVE_LOW>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&vcc3v3_larus_sys_en>;
+        regulator-name = "larus3v3_sys";
+        regulator-always-on;
+    };
+
+    vcc5v0_host1: vcc5v0-host1 {
+        compatible = "regulator-fixed";
+        enable-active-low;
+        gpio = <&gpio3 RK_PB6 GPIO_ACTIVE_LOW>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&vcc5v0_host1_en>;
+        regulator-name = "vcc5v0_host1";
+        regulator-always-on;
+    };
+
+    vcc5v0_host0_usb3: vcc5v0-host0-usb3 {
+        compatible = "regulator-fixed";
+        enable-active-low;
+        gpio = <&gpio3 RK_PA5 GPIO_ACTIVE_LOW>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&vcc5v0_host0_usb3_en>;
+        regulator-name = "vcc5v0_host0_usb3";
+        regulator-always-on;
+    };
+    vcc5v0_host1_usb2: vcc5v0-host1-usb2 {
+        compatible = "regulator-fixed";
+        enable-active-low;
+        gpio = <&gpio3 RK_PA6 GPIO_ACTIVE_LOW>;
+        pinctrl-names = "default";
+        pinctrl-0 = <&vcc5v0_host1_usb2_en>;
+        regulator-name = "vcc5v0_host1_usb2";
+        regulator-always-on;
+    };
+};
+
+&vp0 {
+    rockchip,plane-mask = <(1 << ROCKCHIP_VOP2_CLUSTER0 | 1 << ROCKCHIP_VOP2_ESMART0 | 1 << ROCKCHIP_VOP2_SMART0)>;
+    rockchip,primary-plane = <ROCKCHIP_VOP2_SMART0>;
+};
+
+&vp1 {
+    rockchip,plane-mask = <(1 << ROCKCHIP_VOP2_CLUSTER1 | 1 << ROCKCHIP_VOP2_SMART1)>;
+    rockchip,primary-plane = <ROCKCHIP_VOP2_SMART1>;
+};
+
+&vp2 {
+    rockchip,plane-mask = <(1 << ROCKCHIP_VOP2_ESMART1)>;
+    rockchip,primary-plane = <ROCKCHIP_VOP2_ESMART1>;
+};
+&vp0 {
+    status = "disabled";
+};
+
+&vp1 {
+    status = "disabled";
+};
+
+&vp2 {
+    status = "disabled";
+};
+
+&rk809_codec {
+    /delete-property/ pinctrl-1;
+    /delete-property/ hp-ctl-gpios;
+    /delete-property/ spk-ctl-gpios ;
+    hp-det-adc-value = <200>;
+    hp-adc-drift-scope = <200>;
+    status = "disabled";
+};
+&route_hdmi {
+    status = "okay";
+    connect = <&vp0_out_hdmi>;
+};
+
+&xin32k{
+    status = "disabled";
+    /delete-property/ pinctrl-0;
+    /delete-property/ pinctrl-names;
+};
+
+
+&i2s0_8ch{
+    status = "disabled";
+};
+
+&i2s1_8ch{
+    status = "disabled";
+};
+
+&i2s2_2ch{
+    status = "disabled";
+};
+
+&audiopwmout_diff{
+    status = "disabled";
+};
+&i2s3_2ch{
+    status = "disabled";
+};
+
+
+
+//&spi0m0_cs0 {
+//    rockchip,pins = <2 RK_PD2 3 &pcfg_pull_none>;
+//};
+
+&spi0m0_cs1 {
+    rockchip,pins = <0 RK_PC7 3 &pcfg_pull_none>;
+};
+
+&spi0{
+    status = "okay";
+    spi-max-frequency = <1000000>;
+    #address-cells = <1>;
+    #size-cells = <0>;
+    pinctrl-0 = <&spi0m1_pins>;
+    pinctrl-1 = <&spi0m1_pins_hs>;
+    num-cs = <3>;
+    cs-gpios =  <&gpio2 RK_PD2 0>, <&gpio0 RK_PC3 0>, <&gpio0 RK_PC7 0>;
+    
+    spidev_0: spidev_0@0 {
+        status = "okay";
+        compatible = "rockchip,spidev";
+        reg = <0>;
+        /* INFO: Низкая скорость для исключения возможн. проблем */
+        spi-max-frequency = <200000>;
+        spi-cs-setup-delay-ns = <200>;
+        spi-cs-hold-delay-ns = <200>;
+    };
+    spidev_1: spidev_1@1 {
+        status = "okay";
+        compatible = "adi,ad7793-poll"; // INFO: в версии poll отключены IRQ
+        reg = <1>;
+        spi-max-frequency = <1000000>;
+        /* INFO: рекомендуется использовать режим 3 */
+        spi-cpol;
+        spi-cpha;
+    };
+    spidev_2: spidev_2@2 {
+        status = "okay";
+        compatible = "adi,ad7793-poll"; // INFO: в версии poll отключены IRQ
+        reg = <2>;
+        spi-max-frequency = <1000000>;
+        /* INFO: рекомендуется использовать режим 3 */
+        spi-cpol;
+        spi-cpha;
+    };
+};
+&spi1{
+    status = "disabled";
+};
+
+&spi2 {
+    status = "disabled";
+    pinctrl-0 = <&spi0m0_cs1 &spi2m1_pins>;
+    pinctrl-1 = <&spi0m0_cs1 &spi2m1_pins_hs>;
+};
+&spi3 {
+    status = "disabled";
+};
+
+&sdmmc0 {
+    status = "okay";
+};
+
+&sdmmc1{
+    status = "disabled";
+};
+
+&sdmmc2 {
+    status = "okay";
+};
+
+&can0 {
+    pinctrl-0 = <&can0m1_pins>;
+    status = "disabled";
+};
+
+&can1 {
+    status = "okay";
+    pinctrl-0 = <&can1m1_pins>;
+};
+
+&can2 {
+    status = "okay";
+    pinctrl-0 = <&can2m1_pins>;
+};
+
+&i2c1{
+    status = "disabled";
+};
+
+&i2c2{
+    status = "disabled";
+};
+
+&i2c3{
+    status = "okay";
+    pinctrl-0 = <&i2c3m0_xfer>;
+    #address-cells = <1>;
+    #size-cells = <0>;
+      pca9535_5: pca9535@20 {
+        status = "okay";
+        compatible = "nxp,pca9535";
+        reg = <0x20>;
+        gpio-controller;
+        #gpio-cells = <2>;
+        /* 0-7: группа 1, 8-15: группа 2 */
+        gpio-line-names =
+            "ADR_EXT_7", "ADR_EXT_6", "ADR_EXT_5", "ADR_EXT_4", "ADR_EXT_3", "ADR_EXT_2", "ADR_EXT_1", "ADR_EXT_0",
+            "GPIO_EXT1_1", "GPIO_EXT1_2", "GPIO_EXT2_1", "GPIO_EXT2_2", "GPIO_EXT3_1", "GPIO_EXT3_2", "GPIO_EXT4_1", "GPIO_EXT4_2";
+    };
+    pca9535_8: pca9535@21 {
+        status = "okay";
+        compatible = "nxp,pca9535";
+        reg = <0x21>;
+        gpio-controller;
+        #gpio-cells = <2>;
+        gpio-line-names =
+            /* 0-7: группа 1 */
+            "BLUE", "RED", "GREEN", "", "RES_EXT4", "RES_EXT3", "RES_EXT2", "RES_EXT1", 
+            /* 8-15: группа 2 */
+            "DO4", "DO3", "DO2", "DO1", "", "", "", "" ;
+    };
+    pcf8563: pcf8563@51 {
+        status = "okay";
+        compatible = "nxp,pcf8563";
+        reg = <0x51>;
+    };
+};
+
+&i2c4{
+    status = "disabled";
+    /delete-property/  pinctrl-0;
+};
+
+&i2c5{
+    status = "okay";
+    #address-cells = <1>;
+    #size-cells = <0>;
+    pinctrl-0 = <&i2c5m0_xfer>;
+
+};
+
+&pwm11 {
+    status = "disabled";
+};
+
+&pwm14 {
+    status = "disabled";
+};
+
+
+
+
+
+
+&saradc {
+    status = "okay";
+};
+
+&vcc5v0_host{
+    /delete-property/ pinctrl-1;
+    /delete-property/ gpio;
+
+    enable-active-low;
+
+    regulator-always-on;
+    pinctrl-names = "default";
+    pinctrl-0 = <&vcc5v0_host_en>;
+
+
+};
+
+//&vcc5v0_host_en{
+//    //rockchip,pins = <0 RK_PD6 RK_FUNC_GPIO &pcfg_pull_none>;
+//    rockchip,pins = <3 RK_PA6 RK_FUNC_GPIO &pcfg_pull_down>;
+//};
+
+&usb2phy0{
+    status = "okay";
+};
+
+&usb2phy1{
+    status = "okay";
+};
+
+&u2phy0_host {
+    #phy-cells = <0>;
+    status = "okay";
+};
+
+&u2phy0_host{
+    #phy-cells = <0>;
+    status = "okay";
+};
+
+&u2phy1_host {
+    phy-supply = <&vcc5v0_host1>;
+    status = "okay";
+};
+
+&u2phy1_otg {
+    phy-supply = <&vcc5v0_host1>;
+    status = "okay";
+};
+
+&gmac0 {
+    phy-mode = "rgmii";
+    clock_in_out = "input";
+    assigned-clocks = <&cru SCLK_GMAC0_RX_TX>, <&cru SCLK_GMAC0>;
+    assigned-clock-parents = <&cru SCLK_GMAC0_RGMII_SPEED>, <&gmac0_clkin>;
+    assigned-clock-rates = <0>, <125000000>;
+    snps,reset-gpio = <&gpio0 RK_PD5 GPIO_ACTIVE_LOW>;
+    snps,reset-active-low;
+    snps,reset-delays-us = <0 100000 100000>;
+    pinctrl-names = "default";
+    pinctrl-0 = <&gmac0_miim
+        &gmac0_tx_bus2
+        &gmac0_rx_bus2
+        &gmac0_rgmii_clk
+        &gmac0_rgmii_bus
+        &gmac0_clkinout>;
+    tx_delay = <0x37>;
+    rx_delay = <0x32>;
+    phy-handle = <&rgmii_phy0>;
+    status = "okay";
+};
+
+&gmac1 {
+    phy-mode = "rgmii";
+    clock_in_out = "input";
+    assigned-clocks = <&cru SCLK_GMAC1_RX_TX>, <&cru SCLK_GMAC1>;
+    assigned-clock-parents = <&cru SCLK_GMAC1_RGMII_SPEED>, <&gmac1_clkin>;
+    assigned-clock-rates = <0>, <125000000>;
+    snps,reset-gpio = <&gpio1 RK_PA4 GPIO_ACTIVE_LOW>;
+    snps,reset-active-low;
+    snps,reset-delays-us = <0 100000 100000>;
+    pinctrl-names = "default";
+    pinctrl-0 = <&gmac1m1_miim
+        &gmac1m1_tx_bus2
+        &gmac1m1_rx_bus2
+        &gmac1m1_rgmii_clk
+        &gmac1m1_rgmii_bus
+        &gmac1m1_clkinout>;
+    tx_delay = <0x37>;
+    rx_delay = <0x32>;
+    phy-handle = <&rgmii_phy1>;
+    status = "okay";
+};
+
+&rgmii_phy0{
+    status = "okay";
+    reg = <0x1>;
+    realtek,aldps-enable;
+};
+
+&rgmii_phy1{
+    status = "okay";
+    reg = <0x1>;
+    realtek,aldps-enable;
+};
+&uart0 {
+    status = "okay";
+    pinctrl-0 = <&uart0_xfer>;
+    dma-names = "tx", "rx";
+};
+
+&uart1 {
+    status = "disabled";
+};
+
+&uart3 {
+    status = "okay";
+    pinctrl-0 = <&uart3m1_xfer>;
+    dma-names = "tx", "rx";
+};
+
+&uart4 {
+    status = "okay";
+    pinctrl-0 = <&uart4m1_xfer>;
+    dma-names = "tx", "rx";
+};
+
+&uart5 {
+    status = "okay";
+    pinctrl-0 = <&uart5m1_xfer>;
+    dma-names = "tx", "rx";
+};
+&uart6{
+    status = "disabled";
+};
+&uart7 {
+    status = "okay";
+    pinctrl-0 = <&uart7m1_xfer>;
+    dma-names = "tx", "rx";
+};
+
+&uart8 {
+    status = "okay";
+    pinctrl-0 = <&uart8m0_xfer>;
+    dma-names = "tx", "rx";
+};
+
+&uart9 {
+    status = "okay";
+    pinctrl-0 = <&uart9m1_xfer>;
+    dma-names = "tx", "rx";
+};
+
+&pcie30phy {
+    status = "disabled";
+};
+
+&pcie3x2 {
+    status = "disabled";
+};
+
+&wireless_wlan{
+    status = "disabled";
+};
+
+&wireless_bluetooth {
+    status = "disabled";
+    /delete-property/ pinctrl-0;
+    /delete-property/ pinctrl-1;
+    /delete-property/ uart_rts_gpios;
+};
+
+&sata2 {
+    status = "okay";
+    phys = <&combphy2_psq PHY_TYPE_SATA>;
+};
+&pcie3x2 {
+    status = "disabled";
+};
+
+&pcie3x1 {
+    status = "disabled";
+};
+
+&pcie30_3v3{
+    status = "disabled";
+//    gpios = <&gpio3 RK_PA7 GPIO_ACTIVE_HIGH>;
+    startup-delay-us = <5000>;
+};
+
+&pcie30phy {
+    status = "disabled";
+};
+
+&combphy2_psq{
+    status = "okay";
+};
+
+&pcie2x1 {
+    status = "disabled";
+    reset-gpios = <&gpio1 RK_PB2 GPIO_ACTIVE_HIGH>;
+    vpcie3v3-supply = <&pcie30_3v3>;
+    phys = <&combphy2_psq PHY_TYPE_PCIE>;
+};
+/ {
+    leds {
+        compatible = "gpio-leds";
+        hdd {
+            label = "Disk Activity";
+            gpios = <&pca9535_8 1 GPIO_ACTIVE_HIGH>;
+            default-state = "off";
+            linux,default-trigger = "disk-activity";
+        };
+        power {
+            label = "cpu";
+            gpios = <&pca9535_8 2 GPIO_ACTIVE_HIGH>;
+            linux,default-trigger = "disk-activity";
+            default-state = "off";
+        };
+        heart {
+            label = "heartbeat";
+            gpios = <&pca9535_8 0 GPIO_ACTIVE_HIGH>;
+            default-state = "off";
+            linux,default-trigger = "heartbeat";
+        };
+    };
+};
+&pinctrl {
+//    leds {
+//            led_power: led-power {
+//                rockchip,pins = <2 RK_PD6 RK_FUNC_GPIO &pcfg_pull_none>;
+//            };
+
+//            led_load: led-load {
+//                rockchip,pins = <3 RK_PA0 RK_FUNC_GPIO &pcfg_pull_none>;
+//            };
+//            led_disk: led-disk {
+//                rockchip,pins = <2 RK_PD7 RK_FUNC_GPIO &pcfg_pull_none>;
+//            };
+//        };
+    larus_cs0: larus-cs0 {
+       rockchip,pins = <0 RK_PC3 3 &pcfg_pull_none>;
+    };
+    larus_cs1: larus-cs1 {
+       rockchip,pins = <0 RK_PC7 3 &pcfg_pull_none>;
+    };
+
+    larus{
+        larus_level_trans: larus-level-trans {
+            rockchip,pins = <2 RK_PC1 RK_FUNC_GPIO &pcfg_pull_none>;
+        };
+        vcc3v3_larus_sys_en: vcc3v3-larus-sys-en {
+            rockchip,pins = <3 RK_PC1 RK_FUNC_GPIO &pcfg_pull_down>;
+        };
+        sata3v3_sys_en:  sata3v3-sys-en {
+            rockchip,pins = <3 RK_PA7 RK_FUNC_GPIO &pcfg_pull_none>;
+        };
+        charge_cap_en: charge-cap-en {
+            rockchip,pins = <4 RK_PC4 RK_FUNC_GPIO &pcfg_pull_none>;
+        };
+
+        vcc5v0_host1_en: vcc5v0-host1-en {
+            rockchip,pins = <3 RK_PB6 RK_FUNC_GPIO &pcfg_pull_down>;
+        };
+        vcc5v0_host0_usb3_en: vcc5v0_host0_usb3_en {
+            rockchip,pins = <3 RK_PA5 RK_FUNC_GPIO &pcfg_pull_down>;
+        };
+        vcc5v0_host1_usb2_en: vcc5v0_host1_usb2_en {
+            rockchip,pins = <3 RK_PA6 RK_FUNC_GPIO &pcfg_pull_down>;
+        };
+    };
+
+};

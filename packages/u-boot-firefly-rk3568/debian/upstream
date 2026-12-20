@@ -1,0 +1,4 @@
+GIT=https://gitlab.com/firefly-linux/u-boot.git
+BRANCH=rk356x/firefly
+COMMIT=9bfc14d1b4a76000783b95dd84ad1e650343e695
+VERSION=2017.09+20230817.git9bfc14d1
