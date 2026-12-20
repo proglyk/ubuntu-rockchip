@@ -3,22 +3,8 @@
 include /usr/share/dpkg/architecture.mk
 include /usr/share/dpkg/pkg-info.mk
 
-# --- НАСТРОЙКИ ДЛЯ ROCK 3A (RK3568) ---
-# Укажите здесь точные имена файлов, которые лежат в вашей папке debian/rkbin/
-# Эти файлы нужны для сборки загрузчика.
-
-# Имя конфигурации (должно совпадать с именем в Provides control-файла без u-boot-)
-u-boot-rockchip_platforms := rock-3a-rk3568
-
-# Имя пакета (должно совпадать с Package в control-файле: u-boot-rock-3a)
-rock-3a-rk3568_pkg := rock-3a
-
-# Имена бинарных файлов из rkbin (ПРОВЕРЬТЕ ИХ В ВАШЕЙ ПАПКЕ debian/rkbin!)
-# Обычно они называются примерно так:
-rock-3a-rk3568_bl31 := rk3568_bl31_v1.45.elf
-rock-3a-rk3568_ddr  := rk3568_ddr_1560MHz_v1.23.bin
-
-# --------------------------------------
+# Платформы и файлы rkbin для rock-3a определены в debian/targets.mk
+include debian/targets.mk
 
 ifneq ($(DEB_BUILD_GNU_TYPE),$(DEB_HOST_GNU_TYPE))
 CROSS_COMPILE ?= $(DEB_HOST_GNU_TYPE)-
@@ -47,27 +33,21 @@ ${u-boot-rockchip_platforms}:
 	make O=debian/build/$@ CROSS_COMPILE=$(CROSS_COMPILE) ARCH=arm $(NJOBS) $@_defconfig
 	
 	@touch .scmversion
-	# Полностью выключаем Fastboot и связанные с ним опции
-	@sed -i '/CONFIG_FASTBOOT/d' debian/build/$@/.config
-	@sed -i '/CONFIG_USB_FUNCTION_FASTBOOT/d' debian/build/$@/.config
-	@echo "CONFIG_FASTBOOT=n" >> debian/build/$@/.config
 
-	# @touch .scmversion
-	# # Исправляем пустой адрес буфера и другие параметры
-	# @sed -i 's/CONFIG_FASTBOOT_BUF_ADDR=""/CONFIG_FASTBOOT_BUF_ADDR=0x00800000/' debian/build/$@/.config
-	# @sed -i 's/CONFIG_BOOTDELAY=.*/CONFIG_BOOTDELAY=2/g' debian/build/$@/.config
-
-	# @touch .scmversion
-	# # --- ДОБАВЬТЕ ЭТИ СТРОКИ НИЖЕ ---
-	# @echo "CONFIG_FASTBOOT_BUF_ADDR=0x00800000" >> debian/build/$@/.config
-	# make O=debian/build/$@ CROSS_COMPILE=$(CROSS_COMPILE) ARCH=arm olddefconfig
-	# # --------------------------------
-
-	@touch .scmversion
 	# Патчим конфиг для удобства
 	@sed -i 's/CONFIG_BOOTDELAY=.*/CONFIG_BOOTDELAY=2/g' debian/build/$@/.config
 	@sed -i 's/CONFIG_DISABLE_CONSOLE=y/CONFIG_DISABLE_CONSOLE=n/g' debian/build/$@/.config
 	@sed -i 's/CONFIG_LOCALVERSION=""/CONFIG_LOCALVERSION=""/g' debian/build/$@/.config
+
+	# ARCH_ROCKCHIP подразумевает USB_FUNCTION_FASTBOOT (arch/arm/Kconfig), а defconfig
+	# rock-3a не задаёт FASTBOOT_BUF_ADDR. Из-за этого syncconfig считает символ новым
+	# и уходит в бесконечный интерактивный опрос. Отключаем Fastboot явными
+	# значениями в каноническом формате Kconfig и нормализуем конфиг через olddefconfig.
+	@sed -i '/FASTBOOT/d' debian/build/$@/.config
+	@echo "# CONFIG_FASTBOOT is not set" >> debian/build/$@/.config
+	@echo "# CONFIG_USB_FUNCTION_FASTBOOT is not set" >> debian/build/$@/.config
+	@echo "# CONFIG_CMD_FASTBOOT is not set" >> debian/build/$@/.config
+	@make O=debian/build/$@ CROSS_COMPILE=$(CROSS_COMPILE) ARCH=arm olddefconfig
 	
 	# Подготовка путей для python скриптов (если нужно для rockchip u-boot)
 	@mkdir -p debian/build/$@/arch/arm/mach-rockchip
